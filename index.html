@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研路减压角 · 小程序 Demo</title>
+<style>
+  :root{
+    --teal:#14B8A6; --tealD:#0E8C7F; --coral:#F97360; --amber:#F5B843;
+    --violet:#7C6FF0; --ink:#15202B; --muted:#6B7B80; --line:#E6EEEC;
+    --bg:#EEF3F2; --card:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:linear-gradient(135deg,#dfeeeb,#e9e6f7);min-height:100vh;display:flex;
+    align-items:center;justify-content:center;gap:40px;flex-wrap:wrap;padding:30px 16px;color:var(--ink)}
+  .intro{max-width:300px}
+  .intro h1{font-size:24px;margin-bottom:10px}
+  .intro p{color:#42525a;line-height:1.7;font-size:14px;margin-bottom:10px}
+  .intro .tag{display:inline-block;background:var(--teal);color:#fff;font-size:12px;font-weight:700;
+    padding:4px 10px;border-radius:20px;margin-bottom:14px}
+  .intro ul{list-style:none;font-size:13px;color:#42525a;line-height:1.9}
+  .intro li::before{content:"✓";color:var(--teal);font-weight:800;margin-right:8px}
+
+  .phone{width:340px;height:720px;background:#000;border-radius:42px;padding:11px;
+    box-shadow:0 30px 70px rgba(20,40,40,.28);position:relative;flex:none}
+  .screen{width:100%;height:100%;background:var(--bg);border-radius:32px;overflow:hidden;
+    position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:26px;
+    background:#000;border-radius:0 0 16px 16px;z-index:50}
+  .statusbar{height:40px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:12px;font-weight:600;color:var(--ink);flex:none}
+  .appbar{padding:6px 18px 12px;flex:none}
+  .appbar .title{font-size:20px;font-weight:800}
+  .appbar .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .body{flex:1;overflow-y:auto;padding:4px 16px 16px}
+  .body::-webkit-scrollbar{display:none}
+
+  .page{display:none;animation:fade .25s ease}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;
+    box-shadow:0 6px 18px rgba(20,40,40,.06)}
+  .card h3{font-size:15px;margin-bottom:4px}
+  .card .desc{font-size:12px;color:var(--muted);margin-bottom:12px}
+
+  .moods{display:flex;justify-content:space-between;margin:6px 0 4px}
+  .mood{flex:1;text-align:center;cursor:pointer;padding:8px 0;border-radius:14px;transition:.15s}
+  .mood .emo{font-size:30px;display:block}
+  .mood .lbl{font-size:11px;color:var(--muted);margin-top:4px}
+  .mood.sel{background:var(--teal);transform:translateY(-2px)}
+  .mood.sel .lbl{color:#fff;font-weight:700}
+  textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;
+    resize:none;height:64px;margin-top:10px;font-family:inherit;color:var(--ink)}
+  textarea:focus{outline:none;border-color:var(--teal)}
+  .btn{display:block;width:100%;border:none;background:var(--teal);color:#fff;font-size:15px;
+    font-weight:700;padding:13px;border-radius:14px;margin-top:12px;cursor:pointer;font-family:inherit}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:#fff;color:var(--tealD);border:1.5px solid var(--teal)}
+  .anon{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+  .anon b{color:var(--tealD)}
+
+  .legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-top:10px}
+  .legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:4px}
+  .cell{aspect-ratio:1;border-radius:5px;background:#E4ECEA}
+  .week{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:6px;padding-top:10px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .bar .fill{width:70%;border-radius:6px 6px 0 0;background:linear-gradient(var(--teal),#7fd8ce)}
+  .bar .d{font-size:10px;color:var(--muted)}
+  .stat{display:flex;gap:10px;margin-bottom:14px}
+  .stat .box{flex:1;background:var(--card);border-radius:16px;padding:14px;text-align:center;
+    box-shadow:0 6px 18px rgba(20,40,40,.06)}
+  .stat .num{font-size:24px;font-weight:800}
+  .stat .lab{font-size:11px;color:var(--muted);margin-top:2px}
+  .warn{background:#FFF3E6;border:1px solid #FAD9A8;border-radius:14px;padding:12px;font-size:12px;
+    color:#9A6212;line-height:1.6;margin-bottom:14px}
+
+  .chat{display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+  .msg{max-width:78%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.5}
+  .msg.ai{background:#fff;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 4px 12px rgba(20,40,40,.06)}
+  .msg.me{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .risk{background:#FDECEA;border:1px solid #F5C2Bb;color:#B23B2B;font-size:12px;line-height:1.6;
+    padding:12px;border-radius:14px;align-self:stretch}
+  .risk b{display:block;margin-bottom:4px}
+  .chatbar{display:flex;gap:8px;margin-top:10px}
+  .chatbar input{flex:1;border:1px solid var(--line);border-radius:20px;padding:10px 14px;font-size:13px;font-family:inherit}
+  .chatbar input:focus{outline:none;border-color:var(--teal)}
+  .chatbar button{border:none;background:var(--teal);color:#fff;border-radius:20px;padding:0 16px;font-weight:700;cursor:pointer}
+
+  .pts{background:linear-gradient(135deg,var(--teal),#0d9488);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px}
+  .pts .n{font-size:38px;font-weight:800}
+  .pts .l{font-size:12px;opacity:.9}
+  .shop{display:flex;gap:10px}
+  .shop .it{flex:1;background:#fff;border-radius:14px;padding:12px;text-align:center;font-size:12px;
+    box-shadow:0 6px 18px rgba(20,40,40,.06)}
+  .shop .it .e{font-size:26px}
+  .shop .it .c{color:var(--amber);font-weight:700;margin-top:4px}
+
+  .tabbar{height:62px;background:#fff;border-top:1px solid var(--line);display:flex;flex:none}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:10px;color:#9AA8AC;cursor:pointer}
+  .tab .ic{font-size:19px}
+  .tab.active{color:var(--teal);font-weight:700}
+
+  .toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(20,30,30,.9);
+    color:#fff;font-size:13px;padding:10px 18px;border-radius:22px;opacity:0;transition:.3s;z-index:60;white-space:nowrap}
+  .toast.show{opacity:1;bottom:90px}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <span class="tag">五五生威队 · 体验 Demo</span>
+  <h1>研路减压角</h1>
+  <p>这是模拟微信小程序的可交互 Demo，右侧手机里的所有按钮都可以点。试试：选个心情打卡→看热力图变化→去树洞聊聊天。</p>
+  <ul>
+    <li>匿名心情打卡</li>
+    <li>群体压力热力图 + 趋势</li>
+    <li>AI 树洞陪聊（含风险词识别）</li>
+    <li>积分与解压盲盒</li>
+  </ul>
+</div>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span>研路减压角 ● 5G</span></div>
+    <div class="appbar">
+      <div class="title" id="pgtitle">今天还好吗？</div>
+      <div class="sub" id="pgsub">匿名打卡，记录你的状态</div>
+    </div>
+    <div class="body">
+
+      <div class="page active" id="p-home">
+        <div class="card">
+          <h3>今日心情打卡</h3>
+          <div class="desc">选一个最贴近的状态吧</div>
+          <div class="moods" id="moods">
+            <div class="mood" data-v="1"><span class="emo">😫</span><span class="lbl">崩溃</span></div>
+            <div class="mood" data-v="2"><span class="emo">😔</span><span class="lbl">低落</span></div>
+            <div class="mood" data-v="3"><span class="emo">😐</span><span class="lbl">一般</span></div>
+            <div class="mood" data-v="4"><span class="emo">🙂</span><span class="lbl">还行</span></div>
+            <div class="mood" data-v="5"><span class="emo">😄</span><span class="lbl">开心</span></div>
+          </div>
+          <textarea id="note" placeholder="想说点什么？（选填，完全匿名）"></textarea>
+          <button class="btn" onclick="submitMood()">匿名打卡 +10积分</button>
+          <div class="anon">🔒 打卡<b>不绑定学号姓名</b>，仅用于群体统计</div>
+        </div>
+        <div class="card">
+          <h3>今日微行动</h3>
+          <div class="desc">周五解压日 · 本周主题：手工治愈</div>
+          <button class="btn ghost" onclick="toast('已报名，周五 16:00 减压角见～')">报名参加</button>
+        </div>
+      </div>
+
+      <div class="page" id="p-data">
+        <div class="stat">
+          <div class="box"><div class="num" id="st-cnt" style="color:var(--teal)">128</div><div class="lab">本周打卡</div></div>
+          <div class="box"><div class="num" id="st-avg" style="color:var(--coral)">2.8</div><div class="lab">平均心情值</div></div>
+        </div>
+        <div class="warn" id="warnbox">⚠️ <b>压力预警：</b>本周整体心情偏低（贴近中期考核），已自动建议分会加办一场减压活动。</div>
+        <div class="card">
+          <h3>近 30 天群体压力热力图</h3>
+          <div class="desc">颜色越深 = 整体压力越大</div>
+          <div class="grid" id="grid"></div>
+          <div class="legend">轻松 <i style="background:#CFECE6"></i><i style="background:#7FD0C4"></i><i style="background:#2DAFA0"></i><i style="background:#E58A6F"></i><i style="background:#D9543B"></i> 高压</div>
+        </div>
+        <div class="card">
+          <h3>本周心情趋势</h3>
+          <div class="week" id="week"></div>
+        </div>
+      </div>
+
+      <div class="page" id="p-chat">
+        <div class="chat" id="chat">
+          <div class="msg ai">嗨，我是研路树洞。这里完全匿名，你可以说说今天过得怎么样～</div>
+        </div>
+      </div>
+
+      <div class="page" id="p-me">
+        <div class="pts"><div class="n" id="pts">60</div><div class="l">我的积分 · 打卡与参加活动可获得</div></div>
+        <div class="card">
+          <h3>积分兑换 · 解压盲盒</h3>
+          <div class="desc">点击兑换你喜欢的小物</div>
+          <div class="shop">
+            <div class="it" onclick="redeem(50)"><div class="e">☕</div>咖啡券<div class="c">50分</div></div>
+            <div class="it" onclick="redeem(80)"><div class="e">😴</div>眼罩<div class="c">80分</div></div>
+            <div class="it" onclick="redeem(120)"><div class="e">🎁</div>盲盒<div class="c">120分</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>隐私与安全</h3>
+          <div class="desc" style="line-height:1.7;margin:0">· 所有打卡与倾诉均匿名，不绑定个人身份<br>· 数据仅用于群体统计，不追踪个人<br>· AI 仅陪伴倾听，不做诊断；高风险会引导至专业心理咨询</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="tabbar">
+      <div class="tab active" data-p="home" onclick="go('home')"><span class="ic">✍️</span>打卡</div>
+      <div class="tab" data-p="data" onclick="go('data')"><span class="ic">📊</span>热力图</div>
+      <div class="tab" data-p="chat" onclick="go('chat')"><span class="ic">💬</span>树洞</div>
+      <div class="tab" data-p="me" onclick="go('me')"><span class="ic">👤</span>我的</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const titles={home:['今天还好吗？','匿名打卡，记录你的状态'],
+  data:['群体压力热力图','看见大家的情绪趋势'],
+  chat:['研路树洞','匿名倾诉，随时陪你'],
+  me:['我的','积分与隐私设置']};
+let points=60, selMood=0;
+function go(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.getElementById('p-'+p).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.p===p));
+  document.getElementById('pgtitle').textContent=titles[p][0];
+  document.getElementById('pgsub').textContent=titles[p][1];
+}
+document.querySelectorAll('#moods .mood').forEach(m=>{
+  m.onclick=()=>{document.querySelectorAll('#moods .mood').forEach(x=>x.classList.remove('sel'));
+    m.classList.add('sel');selMood=+m.dataset.v;};
+});
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');
+  clearTimeout(window._tt);window._tt=setTimeout(()=>e.classList.remove('show'),2200);}
+function submitMood(){
+  if(!selMood){toast('先选一个心情吧～');return;}
+  points+=10;document.getElementById('pts').textContent=points;
+  document.getElementById('note').value='';
+  document.querySelectorAll('#moods .mood').forEach(x=>x.classList.remove('sel'));
+  const c=document.getElementById('st-cnt');c.textContent=(+c.textContent+1);
+  selMood=0;
+  toast('打卡成功，+10 积分 🌱');
+}
+function redeem(cost){
+  if(points<cost){toast('积分不足，多打卡攻积分吧～');return;}
+  points-=cost;document.getElementById('pts').textContent=points;
+  toast('兑换成功！凭验证码到减压角领取 🎉');
+}
+const hmColors=['#E4ECEA','#CFECE6','#7FD0C4','#2DAFA0','#E58A6F','#D9543B'];
+const grid=document.getElementById('grid');
+for(let i=0;i<30;i++){const lv=Math.floor(Math.random()*6);
+  const d=document.createElement('div');d.className='cell';
+  d.style.background=hmColors[lv];grid.appendChild(d);}
+const days=['一','二','三','四','五','六','日'];
+const vals=[58,52,46,40,62,78,70];const week=document.getElementById('week');
+vals.forEach((v,i)=>{const b=document.createElement('div');b.className='bar';
+  b.innerHTML='<div class="fill" style="height:'+v+'%"></div><div class="d">'+days[i]+'</div>';
+  week.appendChild(b);});
+const riskWords=['不想活','轻生','活不下去','结束生命','自杀','没意义','解脱'];
+const replies=['听起来你最近挺不容易的，愿意多说说发生了什么吗？',
+  '科研压力大是很真实的感受，你能愿意说出来，已经很了不起了。',
+  '这种疲惫很正常，要不要试试今晚早点休息，明天再面对？',
+  '我一直在这里。你不是一个人在承担这些。'];
+let ri=0;
+function send(){
+  const inp=document.getElementById('cinp');const t=inp.value.trim();if(!t)return;
+  const chat=document.getElementById('chat');
+  chat.insertAdjacentHTML('beforeend','<div class="msg me">'+esc(t)+'</div>');
+  inp.value='';
+  const risky=riskWords.some(w=>t.includes(w));
+  setTimeout(()=>{
+    if(risky){
+      chat.insertAdjacentHTML('beforeend','<div class="risk"><b>❤️ 我很担心你现在的感受</b>你的安全最重要。请立即联系学校心理咨询中心，或拨打全国心理援助热线 12356。你愿意的话，我可以陪你一起联系。</div>');
+    }else{
+      chat.insertAdjacentHTML('beforeend','<div class="msg ai">'+replies[ri%replies.length]+'</div>');ri++;
+    }
+    chat.scrollTop=chat.scrollHeight;
+  },500);
+  chat.scrollTop=chat.scrollHeight;
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+document.getElementById('p-chat').insertAdjacentHTML('beforeend',
+  '<div class="chatbar"><input id="cinp" placeholder="匿名说点什么…" onkeydown="if(event.key===\'Enter\')send()"><button onclick="send()">发送</button></div>');
+</script>
+</body>
+</html>
